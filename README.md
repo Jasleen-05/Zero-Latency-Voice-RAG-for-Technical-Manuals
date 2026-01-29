@@ -68,7 +68,6 @@ voice_rag_zero_latency/
 │   ├── spokenizer.py        # Voice-friendly post-processing
 │   ├── tts.py               # Piper wrapper
 │   ├── test_ws.py           # CLI mic client (no frontend)
-│   └── tmp_audio/
 │
 ├── ingestion/
 │   ├── extract_text.py
@@ -78,6 +77,7 @@ voice_rag_zero_latency/
 ├── data/
 │   └── manuals/
 │       ├── chunks.txt
+│       ├── full_text.txt
 │       └── router_manual.pdf
 │
 ├── indexes/
@@ -214,22 +214,12 @@ TEXT: {'type': 'answer', 'text': 'Power cycle the router...'}
 
 ## 📌 Technical Tasks Implemented
 
-✔ Parallel speculative RAG
-✔ Hybrid retrieval + reranking
-✔ Query rewriting with history
-✔ Spoken-English transformation
-✔ Streaming ASR + TTS
-✔ WebSocket audio pipeline
-
----
-
-## 🧠 Future Work
-
-* Web frontend UI
-* Audio chunk streaming TTS
-* Multi-turn memory store
-* GPU acceleration
-* Model swapping (Groq / Baseten)
+✔ Parallel speculative RAG   
+✔ Hybrid retrieval + reranking   
+✔ Query rewriting with history   
+✔ Spoken-English transformation   
+✔ Streaming ASR + TTS   
+✔ WebSocket audio pipeline   
 
 ---
 

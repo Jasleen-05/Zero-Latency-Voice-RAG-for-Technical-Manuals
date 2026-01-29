@@ -1,10 +1,41 @@
-pymupdf
-langchain
-sentence-transformers
-qdrant-client
-rank-bm25
+# ===============================
+# Core API + WebSocket
+# ===============================
 fastapi
 uvicorn
-torch
-pydantic
 websockets
+
+# ===============================
+# Audio I/O + DSP
+# ===============================
+sounddevice
+soundfile
+numpy
+
+# ===============================
+# Speech Recognition
+# ===============================
+openai-whisper
+
+# ===============================
+# Retrieval + NLP
+# ===============================
+sentence-transformers
+rank-bm25
+qdrant-client
+transformers
+torch
+scikit-learn
+scipy
+
+# ===============================
+# PDF Ingestion
+# ===============================
+pypdf
+
+# ===============================
+# Utilities
+# ===============================
+tqdm
+regex
+python-dotenv
