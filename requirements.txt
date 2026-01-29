@@ -1,0 +1,10 @@
+pymupdf
+langchain
+sentence-transformers
+qdrant-client
+rank-bm25
+fastapi
+uvicorn
+torch
+pydantic
+websockets
