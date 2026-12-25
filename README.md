@@ -13,6 +13,10 @@ Designed to achieve **sub-second Time-to-First-Audio (TTFB)** for complex multi-
 
 ---
 
+## 🖥️ App screenshot
+
+![Voice Desk interface answering a router question from the manual](screenshots/voice-desk-demo.png)
+
 ## 🚀 Features
 
 ### ✅ Local Speech-to-Text
