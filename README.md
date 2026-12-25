@@ -2,12 +2,12 @@
 
 A real-time Voice AI assistant that answers technical questions from large manuals using:
 
-* Streaming ASR (Whisper)
+* Local speech recognition with faster-whisper
 * Parallel / speculative RAG execution
 * Hybrid retrieval (Vector + BM25)
 * Cross-encoder reranking
 * Spoken-English post-processing
-* Streaming Piper TTS
+* Piper text-to-speech
 
 Designed to achieve **sub-second Time-to-First-Audio (TTFB)** for complex multi-document queries.
 
@@ -15,11 +15,13 @@ Designed to achieve **sub-second Time-to-First-Audio (TTFB)** for complex multi-
 
 ## 🚀 Features
 
-### ✅ Streaming Speech-to-Text
+### ✅ Local Speech-to-Text
 
 * Live microphone capture
-* Partial + final transcripts
+* Partial and final transcripts
 * Silence-based utterance detection
+* Local multilingual Whisper `small` model, CPU int8 by default
+* Cisco networking terms supplied as an initial transcription prompt
 
 ### ⚡ Speculative Parallel RAG
 
@@ -46,11 +48,11 @@ Designed to achieve **sub-second Time-to-First-Audio (TTFB)** for complex multi-
 * Shorter sentences
 * Simpler wording
 
-### 🔊 Streaming TTS
+### 🔊 Speech Output
 
 * Piper neural speech synthesis
-* Audio streamed back over WebSocket
-* Filler responses while heavy reranking runs
+* WAV audio returned over the WebSocket
+* A short filler response while retrieval finishes
 
 ---
 
@@ -59,9 +61,14 @@ Designed to achieve **sub-second Time-to-First-Audio (TTFB)** for complex multi-
 ```
 voice_rag_zero_latency/
 │
+├── frontend/
+│   ├── src/                  # React voice assistant interface
+│   ├── public/fonts/         # Self-hosted Source Sans 3 fonts
+│   └── README.md             # Frontend setup
+│
 ├── backend/
 │   ├── main.py              # WebSocket server + orchestration
-│   ├── asr.py               # Streaming Whisper ASR
+│   ├── asr.py               # Local faster-whisper ASR
 │   ├── rag.py               # Hybrid retrieval + reranking
 │   ├── rewrite.py           # Query rewriting
 │   ├── speculative.py       # Parallel speculative RAG
@@ -99,18 +106,44 @@ voice_rag_zero_latency/
 
 ### 1️⃣ Create Environment
 
-```bash
+```powershell
 python -m venv venv
-source venv/bin/activate   # Windows: venv\Scripts\activate
+# PowerShell:
+.\venv\Scripts\Activate.ps1
+# Command Prompt:
+.\venv\Scripts\activate.bat
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
-### 2️⃣ Install Dependencies
-
-```bash
-pip install -r requirements.txt
-```
+The speech model runs locally. Its weights download the first time the backend
+loads it; the RAG embedding and reranking models may also download on first use.
+This setup does not require Google Cloud billing.
 
 ---
+
+## 🖥️ Configure local speech recognition
+
+The backend uses `faster-whisper` with the multilingual `small` model by
+default. It runs on your computer and uses an initial prompt with Cisco
+networking terms from the included manual. There is no per-minute cloud fee.
+The model weights download the first time the backend starts, so that first
+startup needs an internet connection.
+
+You can change the defaults in the same PowerShell window where the backend is
+started:
+
+```powershell
+$env:WHISPER_MODEL_SIZE = "small"
+$env:WHISPER_DEVICE = "cpu"
+$env:WHISPER_COMPUTE_TYPE = "int8"
+$env:WHISPER_LANGUAGE = "en"
+```
+
+Use `base` if the laptop struggles with `small`; use `medium` if you have enough
+memory and want to try a larger, potentially more accurate model. Set
+`WHISPER_LANGUAGE` to the spoken language code, or leave it empty for automatic
+language detection.
 
 ## 📚 Build the Knowledge Base
 
@@ -139,9 +172,9 @@ This creates:
 
 ## ▶️ Run Backend
 
-```bash
+```powershell
 cd backend
-uvicorn main:app
+python -m uvicorn main:app --host 0.0.0.0 --port 8000
 ```
 
 Server runs at:
@@ -149,6 +182,19 @@ Server runs at:
 ```
 ws://localhost:8000/ws
 ```
+
+## 🖥️ Run the Frontend
+
+Open a second terminal from the project root:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open [http://localhost:5173](http://localhost:5173). The frontend connects to
+the backend at `ws://localhost:8000/ws` by default. Keep both terminals open.
 
 ---
 
@@ -218,7 +264,7 @@ TEXT: {'type': 'answer', 'text': 'Power cycle the router...'}
 ✔ Hybrid retrieval + reranking   
 ✔ Query rewriting with history   
 ✔ Spoken-English transformation   
-✔ Streaming ASR + TTS   
+✔ Local faster-whisper ASR + Piper TTS   
 ✔ WebSocket audio pipeline   
 
 ---
@@ -228,3 +274,4 @@ TEXT: {'type': 'answer', 'text': 'Power cycle the router...'}
 Built by **Jasleen** as part of a technical evaluation task.
 
 ---
+

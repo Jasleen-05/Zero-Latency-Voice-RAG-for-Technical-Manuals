@@ -15,7 +15,7 @@ numpy
 # ===============================
 # Speech Recognition
 # ===============================
-openai-whisper
+faster-whisper>=1.1.0,<2.0.0
 
 # ===============================
 # Retrieval + NLP
@@ -39,3 +39,4 @@ pypdf
 tqdm
 regex
 python-dotenv
+

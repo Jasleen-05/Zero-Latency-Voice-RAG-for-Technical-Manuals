@@ -95,7 +95,15 @@ async def websocket_endpoint(ws: WebSocket):
 
     loop = asyncio.get_running_loop()
 
-    asr = StreamingASR()
+    try:
+        asr = StreamingASR()
+    except Exception as exc:
+        await ws.send_text(
+            json.dumps({"type": "error", "message": str(exc)})
+        )
+        await ws.close(code=1011)
+        return
+
     speculative = SpeculativeRAG()
 
     history: list[str] = []
@@ -119,6 +127,12 @@ async def websocket_endpoint(ws: WebSocket):
             loop,
         )
 
+    def on_error(message: str):
+        asyncio.run_coroutine_threadsafe(
+            ws.send_text(json.dumps({"type": "error", "message": message})),
+            loop,
+        )
+
     # ---------------------------------------------
 
     def on_final(text: str):
@@ -129,10 +143,6 @@ async def websocket_endpoint(ws: WebSocket):
             global tts_active
 
             print("FINAL:", text)
-
-            # 🔥 HARD RESET ASR BUFFER BEFORE ANY SPEECH
-            asr.buffer.clear()
-            asr.last_emit = ""
 
             rewritten = await rewrite_query(history, text)
 
@@ -145,10 +155,6 @@ async def websocket_endpoint(ws: WebSocket):
 
             wav = await run_tts(filler)
             await ws.send_bytes(wav)
-
-            # 🔥 CLEAR AGAIN AFTER FILLER
-            asr.buffer.clear()
-            asr.last_emit = ""
 
             # ---------------- REAL ANSWER ----------------
 
@@ -169,15 +175,11 @@ async def websocket_endpoint(ws: WebSocket):
             wav = await run_tts(spoken)
             await ws.send_bytes(wav)
 
-            # 🔥 CLEAR ON FINISH
-            asr.buffer.clear()
-            asr.last_emit = ""
-
         asyncio.run_coroutine_threadsafe(handle(), loop)
 
     # ---------------------------------------------
 
-    asr.start(on_partial, on_final)
+    asr.start(on_partial, on_final, on_error)
 
     # ---------------------------------------------
 
@@ -197,3 +199,4 @@ async def websocket_endpoint(ws: WebSocket):
     finally:
         asr.stop()
         print("❌ WebSocket closed")
+
