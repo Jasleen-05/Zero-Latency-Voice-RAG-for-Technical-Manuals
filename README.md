@@ -15,7 +15,7 @@ Designed to achieve **sub-second Time-to-First-Audio (TTFB)** for complex multi-
 
 ## 🖥️ App screenshot
 
-![Voice Desk interface answering a router question from the manual](screenshots/voice-desk-demo.png)
+![Voice Desk interface answering a router question from the manual](screenshots/voice-desk-app.png)
 
 ## 🚀 Features
 
@@ -289,3 +289,4 @@ TEXT: {'type': 'answer', 'text': 'Power cycle the router...'}
 Built by **Jasleen** as part of a technical evaluation task.
 
 ---
+
