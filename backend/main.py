@@ -30,7 +30,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 VOICE_PATH = BASE_DIR / "models" / "tts" / "en_US-lessac-medium.onnx"
 VOICE_CONFIG_PATH = Path(str(VOICE_PATH) + ".json")
-tts_engine = TTS(str(VOICE_PATH), str(VOICE_CONFIG_PATH))"
+tts_engine = TTS(str(VOICE_PATH), str(VOICE_CONFIG_PATH))
 
 # -------------------------------------------------
 

@@ -286,3 +286,8 @@ Built by **Jasleen** as part of a technical evaluation task.
 
 ---
 
+## ☁️ Deploy on Oracle Cloud Always Free
+
+The repository includes a Docker Compose deployment for an Ubuntu ARM64 Oracle Cloud VM, with the frontend, API, and WebSocket route behind a temporary Cloudflare HTTPS tunnel.
+
+Follow the complete step-by-step instructions in [deploy/ORACLE.md](deploy/ORACLE.md). The guide uses Oracle's Always Free A1 allowance and Cloudflare Quick Tunnel; the tunnel URL can change after a restart, and Oracle may reclaim idle Always Free VMs.
