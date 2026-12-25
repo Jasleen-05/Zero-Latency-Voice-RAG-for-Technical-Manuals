@@ -1,8 +1,6 @@
 import asyncio
 import json
 import time
-import subprocess
-import uuid
 from pathlib import Path
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
@@ -12,6 +10,7 @@ from asr import StreamingASR
 from rewrite import rewrite_query
 from speculative import SpeculativeRAG
 from spokenizer import spokenize
+from tts import TTS
 
 # -------------------------------------------------
 
@@ -25,15 +24,13 @@ app.add_middleware(
 )
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-TMP_DIR = BASE_DIR / "backend" / "tmp_audio"
-TMP_DIR.mkdir(exist_ok=True)
-
 # -------------------------------------------------
 # PIPER
 # -------------------------------------------------
 
-PIPER_EXE = BASE_DIR / "piper" / "piper.exe"
 VOICE_PATH = BASE_DIR / "models" / "tts" / "en_US-lessac-medium.onnx"
+VOICE_CONFIG_PATH = Path(str(VOICE_PATH) + ".json")
+tts_engine = TTS(str(VOICE_PATH), str(VOICE_CONFIG_PATH))"
 
 # -------------------------------------------------
 
@@ -45,41 +42,16 @@ tts_active = False
 # -------------------------------------------------
 
 async def run_tts(text: str) -> bytes:
+    """Synthesize a WAV response with Piper without blocking the event loop."""
 
     global tts_active
 
     async with tts_lock:
-
         tts_active = True
-
-        uid = uuid.uuid4().hex
-        wav_file = TMP_DIR / f"{uid}.wav"
-
-        cmd = [
-            str(PIPER_EXE),
-            "--model",
-            str(VOICE_PATH),
-            "--output_file",
-            str(wav_file),
-        ]
-
-        result = subprocess.run(
-            cmd,
-            input=text.encode(),
-            capture_output=True,
-            timeout=15,
-        )
-
-        if result.stderr:
-            print(result.stderr.decode(errors="ignore"))
-
-        data = wav_file.read_bytes()
-        wav_file.unlink(missing_ok=True)
-
-        tts_active = False
-
-        return data
-
+        try:
+            return await asyncio.to_thread(tts_engine.synthesize, text)
+        finally:
+            tts_active = False
 
 # -------------------------------------------------
 # WEBSOCKET

@@ -29,6 +29,11 @@ scikit-learn
 scipy
 
 # ===============================
+# Local, cross-platform speech synthesis
+# ===============================
+piper-tts>=1.9.0,<2.0.0
+
+# ===============================
 # PDF Ingestion
 # ===============================
 pypdf

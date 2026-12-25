@@ -145,6 +145,17 @@ memory and want to try a larger, potentially more accurate model. Set
 `WHISPER_LANGUAGE` to the spoken language code, or leave it empty for automatic
 language detection.
 
+## 🔊 Text-to-Speech Setup
+
+The backend uses the cross-platform Python package `piper-tts` to synthesize
+speech from the included voice model in `models/tts/`. Keep the
+`en_US-lessac-medium.onnx` model and its matching `.onnx.json` configuration
+file together. The application no longer launches the Windows-only
+`piper/piper.exe`, so this TTS path can run on Linux hosting as well as
+Windows.
+
+---
+
 ## 📚 Build the Knowledge Base
 
 Put your manual PDF in:
